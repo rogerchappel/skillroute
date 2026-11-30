@@ -2,6 +2,10 @@
 
 Selects which reusable agent skills should activate for a task, explains why, and emits a dry-run plan before an agent acts.
 
+## Node.js compatibility
+
+Skillroute requires Node.js 20 or newer (`package.json` declares `>=20`). The current CI workflow tests Node.js 20, 22, 24, and 26.
+
 ## Repository development quickstart
 
 From a Skillroute checkout, install the development dependencies and run the
