@@ -87,6 +87,23 @@ test("planSkillRoute ranks matching skills and keeps approvals visible", () => {
   assert.deepEqual(plan.approvalRequired, ["before posting comments"]);
 });
 
+test("planSkillRoute orders equal-score names independently of host locale", () => {
+  const names = ["ä-route", "z-route", "a-route"];
+  const originalLocaleCompare = String.prototype.localeCompare;
+
+  try {
+    for (const locale of ["en", "sv"]) {
+      String.prototype.localeCompare = function (other) {
+        return originalLocaleCompare.call(this, other, locale);
+      };
+      const plan = planSkillRoute(names.map((name) => ({ name, description: "", keywords: ["task"] })), "task");
+      assert.deepEqual(plan.selected.map(({ name }) => name), ["a-route", "z-route", "ä-route"]);
+    }
+  } finally {
+    String.prototype.localeCompare = originalLocaleCompare;
+  }
+});
+
 test("planSkillRoute limits tied routes and reports only selected approvals", () => {
   const plan = planSkillRoute([
     { name: "chosen", description: "", keywords: ["task"], approvals: ["shared", "chosen only", "shared"] },
