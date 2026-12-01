@@ -92,7 +92,7 @@ export function planSkillRoute(catalog, taskText, options = {}) {
       approvals: skill.approvals ?? []
     };
   }).filter((candidate) => candidate.score > 0)
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    .sort((a, b) => b.score - a.score || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const selected = candidates.slice(0, limit);
 
   return {
