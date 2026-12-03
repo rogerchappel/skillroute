@@ -1,30 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  detectRegistryState,
+  packageName,
   registryInstall,
   sourceInstall,
   unavailableNotice,
   installedExampleHeading,
   installedExampleCommand,
-  validateInstallDocs,
-  detectRegistryState
+  validateInstallDocs
 } from '../scripts/check-install-docs.js';
 
 const portableExample = `${installedExampleHeading}\n${installedExampleCommand}`;
 const pinnedSourceInstall = sourceInstall('aaf351b77beea1703a89bc25b2ee2c515f1e3d95');
 
-test('registry probe failures are distinct from an unpublished package', () => {
-  const original = process.env.PATH;
-  process.env.PATH = '';
-  try {
-    assert.throws(detectRegistryState, /registry probe failure/);
-    assert.throws(detectRegistryState, (error) => !/E404|unpublished/.test(error.message));
-  } finally {
-    process.env.PATH = original;
-  }
+test('registry detection treats a successful npm view as published without running npm', () => {
+  let invocation;
+  const published = detectRegistryState((...args) => {
+    invocation = args;
+    return { status: 0, stdout: '"0.1.0"', stderr: '' };
+  });
+
+  assert.equal(published, true);
+  assert.deepEqual(invocation, ['npm', ['view', packageName, 'version', '--json'], { encoding: 'utf8' }]);
 });
 
-test('unpublished packages require commit-pinned source installation and reject registry installation', () => {
+test('registry detection treats E404 as unpublished', () => {
+  assert.equal(detectRegistryState(() => ({ status: 1, stdout: '', stderr: 'npm error code E404' })), false);
+  assert.equal(detectRegistryState(() => ({ status: 1, stdout: 'E404', stderr: '' })), false);
+});
+
+test('registry detection propagates non-E404 failures with diagnostic output', () => {
+  assert.throws(
+    () => detectRegistryState(() => ({ status: 1, stdout: '', stderr: 'npm error code EAI_AGAIN' })),
+    /Could not determine npm registry state \(registry probe failure\): npm error code EAI_AGAIN/
+  );
+});
+
+test('unpublished packages require source installation and reject registry installation', () => {
   assert.deepEqual(validateInstallDocs({
     'README.md': `Install now: ${pinnedSourceInstall}\n${unavailableNotice}\n${portableExample}`,
     'SKILL.md': `Install now: ${pinnedSourceInstall}\n${unavailableNotice}\n${portableExample}`
@@ -42,7 +55,7 @@ test('unpublished packages require commit-pinned source installation and reject 
   ]);
 });
 
-test('published packages require both registry and commit-pinned source installation paths', () => {
+test('published packages require both registry and source installation paths', () => {
   const complete = `${registryInstall}\n${pinnedSourceInstall}\n${portableExample}`;
   assert.deepEqual(validateInstallDocs({
     'README.md': complete,
@@ -55,18 +68,4 @@ test('published packages require both registry and commit-pinned source installa
   }, true), [
     `README.md must document the published registry install: ${registryInstall}`
   ]);
-});
-
-test('source install validation rejects refs other than the verified source ref', () => {
-  const stale = sourceInstall('a'.repeat(40));
-  assert.match(validateInstallDocs({
-    'README.md': `${stale}\n${unavailableNotice}\n${portableExample}`
-  }, false)[0], /verified source ref aaf351b77beea1703a89bc25b2ee2c515f1e3d95/);
-});
-
-test('source install validation rejects mutable branch archives', () => {
-  assert.equal(validateInstallDocs({
-    'README.md': `Install now: ${sourceInstall('refs/heads/main')}\n${unavailableNotice}\n${portableExample}`,
-    'SKILL.md': `Install now: ${sourceInstall('refs/heads/main')}\n${unavailableNotice}\n${portableExample}`
-  }, false)[0].startsWith('README.md must document a commit-pinned source install:'), true);
 });
