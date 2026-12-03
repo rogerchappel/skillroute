@@ -48,8 +48,8 @@ export function validateInstallDocs(documents, published) {
   return errors;
 }
 
-export function detectRegistryState() {
-  const result = spawnSync('npm', ['view', packageName, 'version', '--json'], {
+export function detectRegistryState(run = spawnSync) {
+  const result = run('npm', ['view', packageName, 'version', '--json'], {
     encoding: 'utf8'
   });
 
