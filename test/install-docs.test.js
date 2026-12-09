@@ -8,10 +8,11 @@ import {
   unavailableNotice,
   installedExampleHeading,
   installedExampleCommand,
+  npxTarballCommand,
   validateInstallDocs
 } from '../scripts/check-install-docs.js';
 
-const portableExample = `${installedExampleHeading}\n${installedExampleCommand}`;
+const portableExample = `${installedExampleHeading}\n${installedExampleCommand}\n${npxTarballCommand}`;
 const pinnedSourceInstall = sourceInstall('aaf351b77beea1703a89bc25b2ee2c515f1e3d95');
 
 test('registry detection treats a successful npm view as published without running npm', () => {
@@ -51,7 +52,8 @@ test('unpublished packages require source installation and reject registry insta
     'README.md must label the registry install as unavailable until publication',
     'README.md must not present the unavailable registry install as executable',
     'README.md must distinguish the installed-user example from checkout examples',
-    'README.md must run the installed-user example with local input paths'
+    'README.md must run the installed-user example with local input paths',
+    'README.md must document the npx CLI invocation from the pinned GitHub tarball'
   ]);
 });
 
