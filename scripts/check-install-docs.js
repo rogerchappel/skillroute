@@ -10,6 +10,7 @@ export const expectedSourceRef = 'aaf351b77beea1703a89bc25b2ee2c515f1e3d95';
 export const unavailableNotice = `\`${registryInstall}\` is unavailable until the first npm publication.`;
 export const installedExampleHeading = 'Installed-user example (run from any directory):';
 export const installedExampleCommand = 'skillroute plan catalog.json task.txt --format markdown';
+export const npxTarballCommand = 'npx --yes --package=https://github.com/rogerchappel/skillroute/archive/aaf351b77beea1703a89bc25b2ee2c515f1e3d95.tar.gz skillroute --help';
 
 export function validateInstallDocs(documents, published) {
   const errors = [];
@@ -42,6 +43,10 @@ export function validateInstallDocs(documents, published) {
 
     if (!content.includes(installedExampleCommand)) {
       errors.push(`${file} must run the installed-user example with local input paths`);
+    }
+
+    if (file === 'README.md' && !content.includes(npxTarballCommand)) {
+      errors.push(`${file} must document the npx CLI invocation from the pinned GitHub tarball`);
     }
   }
 

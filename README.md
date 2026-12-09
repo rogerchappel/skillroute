@@ -32,6 +32,13 @@ directly from its GitHub source:
 npm install -g https://github.com/rogerchappel/skillroute/archive/aaf351b77beea1703a89bc25b2ee2c515f1e3d95.tar.gz
 ```
 
+To try the CLI without a global install, run it directly from the same pinned
+GitHub tarball with `npx` (no locally installed `skillroute` is required):
+
+```bash
+npx --yes --package=https://github.com/rogerchappel/skillroute/archive/aaf351b77beea1703a89bc25b2ee2c515f1e3d95.tar.gz skillroute --help
+```
+
 `npm install -g @rogerchappel/skillroute` is unavailable until the first npm publication.
 The unscoped `skillroute` name belongs to a different project.
 
