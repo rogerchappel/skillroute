@@ -42,6 +42,11 @@ npx --yes --package=https://github.com/rogerchappel/skillroute/archive/aaf351b77
 `npm install -g @rogerchappel/skillroute` is unavailable until the first npm publication.
 The unscoped `skillroute` name belongs to a different project.
 
+The npm package tarball intentionally includes `package.json` and
+`package-lock.json` alongside the runtime files. The package smoke check
+(`npm run package:smoke`) verifies that manifest contract against the actual
+`npm pack` output and installs the resulting tarball in a temporary directory.
+
 Installed-user example (run from any directory):
 
 ```bash

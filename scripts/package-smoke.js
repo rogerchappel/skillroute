@@ -18,6 +18,16 @@ const [pack] = JSON.parse(output);
 const tarball = path.resolve(pack.filename);
 const files = new Set(pack.files.map((file) => file.path));
 
+// npm always includes package.json, but does not include package-lock.json
+// automatically when a `files` allowlist is present. Assert the intended
+// published contract explicitly so either change is caught by this smoke test.
+if (!files.has('package.json')) {
+  throw new Error('npm pack is missing required package.json');
+}
+if (files.has('package-lock.json') !== pkg.files.includes('package-lock.json')) {
+  throw new Error('npm pack package-lock.json inclusion does not match package.json files allowlist');
+}
+
 const required = ['package.json', 'README.md', 'LICENSE', mainEntry, ...Object.values(binEntries)]
   .filter(Boolean);
 for (const file of required) {
