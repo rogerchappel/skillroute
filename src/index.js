@@ -32,6 +32,9 @@ function validateStringArray(skill, field, path) {
   if (skill[field] !== undefined && (!Array.isArray(skill[field]) || skill[field].some((value) => typeof value !== "string"))) {
     throw new CatalogValidationError(`${path}.${field} must be an array of strings`);
   }
+  if (skill[field]?.some((value) => value.trim() === "")) {
+    throw new CatalogValidationError(`${path}.${field} entries must be non-empty strings`);
+  }
 }
 
 export function validateCatalog(catalog) {
