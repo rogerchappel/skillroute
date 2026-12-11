@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planSkillRoute, renderMarkdown } from "../src/index.js";
+import { CatalogValidationError, planSkillRoute, renderMarkdown } from "../src/index.js";
 import catalog from "../fixtures/catalog.json" with { type: "json" };
 
 test("routes a task to relevant skills", () => {
@@ -8,6 +8,17 @@ test("routes a task to relevant skills", () => {
   assert.equal(plan.dryRun, true);
   assert.equal(plan.selected[0].name, "repo-review");
   assert.ok(plan.approvalRequired.includes("before opening PRs"));
+});
+
+test("rejects empty and whitespace-only metadata entries", () => {
+  for (const field of ["keywords", "tools", "approvals"]) {
+    for (const value of ["", "  ", "\t\n"]) {
+      assert.throws(
+        () => planSkillRoute([{ name: "example", [field]: [value] }], "task"),
+        (error) => error instanceof CatalogValidationError && error.message === `catalog.skills[0].${field} entries must be non-empty strings`
+      );
+    }
+  }
 });
 
 test("renders markdown approval boundaries", () => {
