@@ -44,8 +44,10 @@ writeFileSync(join(outside, 'catalog.json'), JSON.stringify({
 writeFileSync(join(outside, 'task.txt'), 'Review this repository for release readiness.\n');
 
 const executable = join(prefix, 'bin', process.platform === 'win32' ? 'skillroute.cmd' : 'skillroute');
+const taskPath = join(outside, 'task.txt');
+const expectedTask = 'Review this repository for release readiness.\n';
 const result = run(executable, ['plan', 'catalog.json', 'task.txt', '--format', 'markdown'], { cwd: outside });
 if (!result.stdout.includes('repo-review')) throw new Error('installed example did not produce the expected route');
-if (readFileSync(join(outside, 'task.txt'), 'utf8').length === 0) throw new Error('installed example task was not created');
+if (readFileSync(taskPath, 'utf8') !== expectedTask) throw new Error('installed example task content did not match the written task');
 
 console.log('installed example ok (outside repository checkout)');
