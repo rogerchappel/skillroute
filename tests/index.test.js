@@ -78,3 +78,24 @@ test("renders HTML comment delimiters visibly in every catalog-derived field", (
   assert.deepEqual(plan.selected[0].tools, ["tool before <!-- tool after -->"]);
   assert.deepEqual(plan.approvalRequired, ["approval before <!-- approval after -->"]);
 });
+
+test("tokenizes canonically equivalent Unicode identically", async () => {
+  const { tokenize } = await import("../src/index.js");
+  assert.deepEqual(tokenize("café"), tokenize("cafe\u0301"));
+  assert.deepEqual(tokenize("café"), ["café"]);
+});
+
+test("routes canonically equivalent Unicode task and keyword text", () => {
+  const skill = {
+    name: "accented",
+    description: "",
+    keywords: ["café"],
+    approvals: []
+  };
+
+  assert.deepEqual(
+    planSkillRoute([skill], "cafe\u0301").selected,
+    planSkillRoute([skill], "café").selected
+  );
+  assert.equal(planSkillRoute([skill], "cafe\u0301").selected[0].name, "accented");
+});
