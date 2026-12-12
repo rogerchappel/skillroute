@@ -87,8 +87,9 @@ test("planSkillRoute ranks matching skills and keeps approvals visible", () => {
   assert.deepEqual(plan.approvalRequired, ["before posting comments"]);
 });
 
-test("planSkillRoute orders equal-score names independently of host locale", () => {
-  const names = ["ä-route", "z-route", "a-route"];
+test("planSkillRoute orders equal-score mixed-case and Unicode names by code units", () => {
+  const names = ["Ä-route", "z-route", "A-route", "ä-route", "a-route", "Z-route"];
+  const expected = ["A-route", "Z-route", "a-route", "z-route", "Ä-route", "ä-route"];
   const originalLocaleCompare = String.prototype.localeCompare;
 
   try {
@@ -96,12 +97,16 @@ test("planSkillRoute orders equal-score names independently of host locale", () 
       String.prototype.localeCompare = function (other) {
         return originalLocaleCompare.call(this, other, locale);
       };
-      const plan = planSkillRoute(names.map((name) => ({ name, description: "", keywords: ["task"] })), "task");
-      assert.deepEqual(plan.selected.map(({ name }) => name), ["a-route", "z-route", "ä-route"]);
+      const plan = planSkillRoute(names.map((name) => ({ name, description: "", keywords: ["task"] })), "task", { limit: names.length });
+      assert.deepEqual(plan.selected.map(({ name }) => name), expected);
     }
   } finally {
     String.prototype.localeCompare = originalLocaleCompare;
   }
+
+  // Input permutation must not affect the tie-break.
+  const reversed = planSkillRoute(names.reverse().map((name) => ({ name, description: "", keywords: ["task"] })), "task", { limit: names.length });
+  assert.deepEqual(reversed.selected.map(({ name }) => name), expected);
 });
 
 test("planSkillRoute limits tied routes and reports only selected approvals", () => {
