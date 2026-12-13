@@ -25,7 +25,7 @@
   "scripts": {
     "test": "node --test test/*.test.js tests/*.test.js",
     "test:coverage": "c8 --all --include=src/**/*.js --check-coverage --lines 80 --functions 80 --branches 70 --statements 80 node --test test/*.test.js tests/*.test.js",
-    "check": "node scripts/check.js",
+    "check": "node scripts/check.js && node scripts/check-engine.js",
     "check:install-docs": "node scripts/check-install-docs.js",
     "check:installed-example": "node scripts/check-installed-example.js",
     "build": "node scripts/build.js",
