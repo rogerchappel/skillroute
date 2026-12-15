@@ -252,3 +252,11 @@ test("renderMarkdown renders structured approvals once in deterministic order", 
 
   assert.match(renderMarkdown(plan), /## Approvals\n- second\n- first\n- third$/);
 });
+
+
+test("renderMarkdown includes safely escaped task context", () => {
+  const plan = planSkillRoute([{ name: "review", keywords: ["review"] }], "  review `details`\n<!-- hidden -->  ");
+  const markdown = renderMarkdown(plan);
+  assert.match(markdown, /Task: review \\`details\\` &lt;!-- hidden --&gt;/);
+  assert.doesNotMatch(markdown, /\n<!-- hidden -->/);
+});
