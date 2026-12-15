@@ -118,7 +118,7 @@ function renderInline(value) {
 }
 
 export function renderMarkdown(plan) {
-  const lines = ["# Skill Route Plan", "", `Dry run: ${plan.dryRun ? "yes" : "no"}`, ""];
+  const lines = ["# Skill Route Plan", "", `Dry run: ${plan.dryRun ? "yes" : "no"}`, "", `Task: ${renderInline(plan.task ?? "")}`, ""];
   for (const candidate of plan.selected) {
     lines.push(
       `## ${renderInline(candidate.name)}`,

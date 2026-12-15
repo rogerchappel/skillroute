@@ -42,6 +42,8 @@ test("renders catalog strings without introducing markdown structure", () => {
     "",
     "Dry run: yes",
     "",
+    "Task: review",
+    "",
     "## review ## injected \\`heading\\`",
     "Score: 4",
     "Reasons: review",
