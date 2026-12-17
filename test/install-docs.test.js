@@ -13,7 +13,7 @@ import {
 } from '../scripts/check-install-docs.js';
 
 const portableExample = `${installedExampleHeading}\n${installedExampleCommand}\n${npxTarballCommand}`;
-const pinnedSourceInstall = sourceInstall('aaf351b77beea1703a89bc25b2ee2c515f1e3d95');
+const currentSourceInstall = sourceInstall('refs/heads/main');
 
 test('registry detection treats a successful npm view as published without running npm', () => {
   let invocation;
@@ -40,32 +40,32 @@ test('registry detection propagates non-E404 failures with diagnostic output', (
 
 test('unpublished packages require source installation and reject registry installation', () => {
   assert.deepEqual(validateInstallDocs({
-    'README.md': `Install now: ${pinnedSourceInstall}\n${unavailableNotice}\n${portableExample}`,
-    'SKILL.md': `Install now: ${pinnedSourceInstall}\n${unavailableNotice}\n${portableExample}`
+    'README.md': `Install now: ${currentSourceInstall}\n${unavailableNotice}\n${portableExample}`,
+    'SKILL.md': `Install now: ${currentSourceInstall}\n${unavailableNotice}\n${portableExample}`
   }, false), []);
 
   assert.deepEqual(validateInstallDocs({
     'README.md': `\`\`\`bash\n${registryInstall}\n\`\`\``,
-    'SKILL.md': `${pinnedSourceInstall}\n${unavailableNotice}\n${portableExample}`
+    'SKILL.md': `${currentSourceInstall}\n${unavailableNotice}\n${portableExample}`
   }, false), [
-    `README.md must document a commit-pinned source install: ${sourceInstall('a'.repeat(40))}`,
+    `README.md must document a current-default-branch source install: ${sourceInstall('refs/heads/main')}`,
     'README.md must label the registry install as unavailable until publication',
     'README.md must not present the unavailable registry install as executable',
     'README.md must distinguish the installed-user example from checkout examples',
     'README.md must run the installed-user example with local input paths',
-    'README.md must document the npx CLI invocation from the pinned GitHub tarball'
+    'README.md must document the npx CLI invocation from the GitHub source tarball'
   ]);
 });
 
 test('published packages require both registry and source installation paths', () => {
-  const complete = `${registryInstall}\n${pinnedSourceInstall}\n${portableExample}`;
+  const complete = `${registryInstall}\n${currentSourceInstall}\n${portableExample}`;
   assert.deepEqual(validateInstallDocs({
     'README.md': complete,
     'SKILL.md': complete
   }, true), []);
 
   assert.deepEqual(validateInstallDocs({
-    'README.md': `${pinnedSourceInstall}\n${portableExample}`,
+    'README.md': `${currentSourceInstall}\n${portableExample}`,
     'SKILL.md': complete
   }, true), [
     `README.md must document the published registry install: ${registryInstall}`

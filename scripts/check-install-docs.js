@@ -4,25 +4,25 @@ import { pathToFileURL } from 'node:url';
 
 export const packageName = '@rogerchappel/skillroute';
 export const registryInstall = `npm install -g ${packageName}`;
-export const sourceInstall = (commit) => `npm install -g https://github.com/rogerchappel/skillroute/archive/${commit}.tar.gz`;
-export const sourceInstallPattern = /npm install -g https:\/\/github\.com\/rogerchappel\/skillroute\/archive\/[0-9a-f]{7,40}\.tar\.gz/;
-export const expectedSourceRef = 'aaf351b77beea1703a89bc25b2ee2c515f1e3d95';
+export const sourceInstall = (ref) => `npm install -g https://github.com/rogerchappel/skillroute/archive/${ref}.tar.gz`;
+export const sourceInstallPattern = /npm install -g https:\/\/github\.com\/rogerchappel\/skillroute\/archive\/(?:[0-9a-f]{7,40}|refs\/heads\/[A-Za-z0-9._/-]+)\.tar\.gz/;
+export const expectedSourceRef = 'refs/heads/main';
 export const unavailableNotice = `\`${registryInstall}\` is unavailable until the first npm publication.`;
 export const installedExampleHeading = 'Installed-user example (run from any directory):';
 export const installedExampleCommand = 'skillroute plan catalog.json task.txt --format markdown';
-export const npxTarballCommand = 'npx --yes --package=https://github.com/rogerchappel/skillroute/archive/aaf351b77beea1703a89bc25b2ee2c515f1e3d95.tar.gz skillroute --help';
+export const npxTarballCommand = 'npx --yes --package=https://github.com/rogerchappel/skillroute/archive/refs/heads/main.tar.gz skillroute --help';
 
 export function validateInstallDocs(documents, published) {
   const errors = [];
 
   for (const [file, content] of Object.entries(documents)) {
     if (!sourceInstallPattern.test(content)) {
-      errors.push(`${file} must document a commit-pinned source install: ${sourceInstall('a'.repeat(40))}`);
+      errors.push(`${file} must document a current-default-branch source install: ${sourceInstall(expectedSourceRef)}`);
     }
 
     const installMatch = content.match(sourceInstallPattern);
     if (installMatch && !installMatch[0].endsWith(`/archive/${expectedSourceRef}.tar.gz`)) {
-      errors.push(`${file} source install must use the verified source ref ${expectedSourceRef}`);
+      errors.push(`${file} source install must use ${expectedSourceRef} to stay synchronized with the default branch`);
     }
 
     if (!published && !content.includes(unavailableNotice)) {
@@ -46,7 +46,7 @@ export function validateInstallDocs(documents, published) {
     }
 
     if (file === 'README.md' && !content.includes(npxTarballCommand)) {
-      errors.push(`${file} must document the npx CLI invocation from the pinned GitHub tarball`);
+      errors.push(`${file} must document the npx CLI invocation from the GitHub source tarball`);
     }
   }
 
