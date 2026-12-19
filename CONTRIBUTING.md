@@ -12,8 +12,13 @@ npm run smoke
 npm run package:smoke
 ```
 
-`npm run check` syntax-checks every `*.test.js` under both `test/` and
-`tests/` in addition to the doc, package-name, and bin guards.
+Tests in both `test/` and `tests/` are discovered recursively by Node's built-in
+`node --test` runner, which `npm test` and the coverage script invoke. The trees
+serve separate suites: `test/` covers CLI error handling, planning, docs,
+installation, engine support, and release checks; `tests/` covers public API
+contracts and additional CLI format/option behavior. Keep both trees in the test
+command so each file runs once. `npm run check` syntax-checks all test files in
+both trees in addition to the doc, package-name, and bin guards.
 `npm run package:smoke` asserts that the packed tarball contains the
 declared bin and main entries (and no test or workflow files).
 
