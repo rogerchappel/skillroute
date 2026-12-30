@@ -5,7 +5,14 @@ import { spawnSync } from 'node:child_process';
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const workflow = await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 assert.equal(manifest.engines?.node, '>=20', 'package.json must declare the supported Node floor');
-assert.match(workflow, /node-version:\s*\[20,/, 'CI must test the declared Node 20 floor');
+const supportedNodeVersions = [20, 22, 24, 26];
+const matrix = workflow.match(/node-version:\s*\[([^\]]+)\]/);
+assert.ok(matrix, 'CI must declare a Node version matrix');
+assert.deepEqual(
+  matrix[1].split(',').map((version) => Number(version.trim())),
+  supportedNodeVersions,
+  'CI must test every declared supported Node major version in order',
+);
 
 const runtime = spawnSync(process.execPath, ['--input-type=module', '-e', `
   import assert from 'node:assert/strict';
