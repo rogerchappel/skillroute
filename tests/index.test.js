@@ -10,6 +10,13 @@ test("routes a task to relevant skills", () => {
   assert.ok(plan.approvalRequired.includes("before opening PRs"));
 });
 
+test("accepts catalog objects and arrays with equivalent routing", () => {
+  const objectCatalog = { skills: catalog.skills };
+  const task = "Review release tests and prepare PR checklist.";
+
+  assert.deepEqual(planSkillRoute(objectCatalog, task), planSkillRoute(catalog.skills, task));
+});
+
 test("rejects empty and whitespace-only metadata entries", () => {
   for (const field of ["keywords", "tools", "approvals"]) {
     for (const value of ["", "  ", "\t\n"]) {
